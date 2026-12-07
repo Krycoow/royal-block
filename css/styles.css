@@ -34,7 +34,7 @@ body {
   overflow-x: hidden;
 }
 img { max-width: 100%; display: block; }
-main { padding-top: 5.5rem; padding-left: clamp(5.25rem, 6.5vw, 6.25rem); }
+main { padding-top: 1.5rem; padding-left: clamp(5.25rem, 6.5vw, 6.25rem); }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
 
@@ -701,7 +701,7 @@ button { font: inherit; cursor: pointer; border: 0; background: none; color: inh
   .values { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .side-nav { display: none !important; /* replaced by rb-nav */ display: none; }
-  main { padding-top: 5.5rem; padding-left: clamp(5.25rem, 6.5vw, 6.25rem); }
+  main { padding-top: 1.5rem; padding-left: clamp(5.25rem, 6.5vw, 6.25rem); }
 }
 @media (max-width: 900px) {
   .hero__grid,
@@ -762,7 +762,11 @@ button { font: inherit; cursor: pointer; border: 0; background: none; color: inh
 .hero__card { align-self: stretch; }
 .hero__card .logo-frame { width: 100%; }
 
-/* ===== Top navbar (Checkpoint interactions · Royal Block identity) ===== */
+/* ===== Top navbar (removed — dock only) ===== */
+.rb-nav,
+.rb-nav__bar,
+.rb-nav__drawer { display: none !important; }
+/* legacy top-nav rules kept inert below */
 .side-nav { display: none !important; }
 /* ===== Checkpoint dock · rojo / blanco ===== */
 .rb-dock {
