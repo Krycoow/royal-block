@@ -44,10 +44,18 @@
   const burger = document.querySelector("[data-nav-burger]");
   const drawer = document.querySelector("[data-nav-drawer]");
 
+  const dockLinks = [...document.querySelectorAll("[data-dock-link]")];
+
   const setNavActive = (href) => {
     navLinks.forEach((a) => {
       const on = a.getAttribute("href") === href;
       a.classList.toggle("is-active", on);
+    });
+    let used = false;
+    dockLinks.forEach((a) => {
+      const hit = a.getAttribute("href") === href && !used;
+      if (a.getAttribute("href") === href) used = true;
+      a.classList.toggle("is-active", hit);
     });
   };
 
@@ -123,6 +131,83 @@
   window.addEventListener("scroll", syncNavFromScroll, { passive: true });
   window.addEventListener("resize", syncNavFromScroll);
   syncNavFromScroll();
+
+  /* Checkpoint dock magnification (gaussian + exp smoothing) */
+  const dock = document.querySelector("[data-rb-dock]");
+  const wireDock = (el) => {
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let px = -1e9;
+    let py = -1e9;
+    let active = false;
+    let raf = 0;
+    let last = 0;
+    const scales = new WeakMap();
+
+    const tick = (now) => {
+      const dt = Math.min(48, now - (last || now));
+      last = now;
+      const k = 1 - Math.exp(-dt / 55);
+      let moving = false;
+      const vert = getComputedStyle(el).flexDirection === "column";
+
+      [...el.children].forEach((it) => {
+        if (!it.classList.contains("rb-dock__i")) return;
+        const r = it.getBoundingClientRect();
+        const c = vert ? r.top + r.height / 2 : r.left + r.width / 2;
+        const d = (vert ? py : px) - c;
+        const sigma = vert ? 46 : 64;
+        const boost = vert ? 0.42 : 0.6;
+        const want = active ? 1 + boost * Math.exp(-(d * d) / (2 * sigma * sigma)) : 1;
+        const cur = scales.get(it) || 1;
+        const nx = cur + (want - cur) * k;
+        scales.set(it, nx);
+        if (Math.abs(want - nx) > 0.002) moving = true;
+
+        if (nx > 1.002) {
+          const shift = ((nx - 1) * 30).toFixed(2);
+          it.style.transform = vert
+            ? `translate3d(${shift}px,0,0) scale(${nx.toFixed(4)})`
+            : `translate3d(0,${(-(nx - 1) * 30).toFixed(2)}px,0) scale(${nx.toFixed(4)})`;
+        } else {
+          it.style.transform = "";
+        }
+        it.style.zIndex = nx > 1.15 ? "3" : "";
+        it.classList.toggle("is-hot", nx > 1.18);
+      });
+
+      if (moving || active) raf = requestAnimationFrame(tick);
+      else {
+        raf = 0;
+        last = 0;
+      }
+    };
+
+    const go = () => {
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+
+    el.addEventListener("pointermove", (e) => {
+      px = e.clientX;
+      py = e.clientY;
+      active = true;
+      go();
+    });
+    el.addEventListener("pointerleave", () => {
+      active = false;
+      go();
+    });
+  };
+  wireDock(dock);
+
+  dockLinks.forEach((a) => {
+    a.addEventListener("click", () => {
+      const href = a.getAttribute("href");
+      navLinks.forEach((l) => l.classList.toggle("is-active", l.getAttribute("href") === href));
+      dockLinks.forEach((d) => d.classList.toggle("is-active", d === a));
+      lockHref = href;
+      lockUntil = performance.now() + 900;
+    });
+  });
   /* Checkpoint-style flee follower (checky-pet) with Royal Block logo */
   const pet = document.querySelector(".rb-pet");
   const finePointer = window.matchMedia("(pointer: fine)").matches;
