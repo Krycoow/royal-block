@@ -948,6 +948,7 @@ button { font: inherit; cursor: pointer; border: 0; background: none; color: inh
 
 /* ===== Checkpoint-style floating dock (Royal Block) ===== */
 .rb-dock {
+  overflow: visible;
   position: fixed;
   left: 12px;
   top: 50%;
@@ -960,7 +961,7 @@ button { font: inherit; cursor: pointer; border: 0; background: none; color: inh
   padding: 12px 8px;
   width: 68px;
   max-height: calc(100vh - 110px);
-  overflow: auto;
+  overflow: visible;
   background: rgba(9, 9, 9, 0.82);
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 24px;
@@ -993,11 +994,16 @@ button { font: inherit; cursor: pointer; border: 0; background: none; color: inh
   pointer-events: none;
 }
 .rb-dock__i:hover {
-  transform: scale(1.08);
-  filter: brightness(1.08);
+  z-index: 5;
+  transform: scale(1.22) translateX(4px);
+  filter: brightness(1.1);
+  box-shadow:
+    0 16px 28px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 .rb-dock__i:active {
-  transform: scale(0.92);
+  transform: scale(0.94) translateX(1px);
 }
 .rb-dock__i.is-active,
 .rb-dock__i.rb-dock__i--cta {
@@ -1008,7 +1014,13 @@ button { font: inherit; cursor: pointer; border: 0; background: none; color: inh
 }
 .rb-dock__i.is-active:hover,
 .rb-dock__i.rb-dock__i--cta:hover {
-  filter: brightness(1.05);
+  z-index: 6;
+  transform: scale(1.22) translateX(4px);
+  filter: brightness(1.08);
+  box-shadow:
+    0 18px 32px rgba(213, 31, 50, 0.45),
+    0 0 0 1px rgba(255, 255, 255, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 
 /* Tooltip label like Checkpoint */
@@ -1045,15 +1057,17 @@ button { font: inherit; cursor: pointer; border: 0; background: none; color: inh
   height: 6px;
   border-radius: 50%;
   background: #fff;
-  right: 7px;
-  top: 7px;
+  left: -2px;
+  top: 50%;
   opacity: 0;
-  transform: scale(0.4);
+  transform: translateY(-50%) scale(0.4);
+  box-shadow: 0 0 8px rgba(255,255,255,0.55);
   transition: opacity .18s ease, transform .18s ease;
 }
+.rb-dock__i:hover::after,
 .rb-dock__i.is-active::after {
-  opacity: 0.9;
-  transform: scale(1);
+  opacity: 1;
+  transform: translateY(-50%) scale(1);
 }
 
 .rb-dock__i.is-pressed {
@@ -1066,7 +1080,13 @@ button { font: inherit; cursor: pointer; border: 0; background: none; color: inh
 }
 
 @media (max-width: 900px) {
+  .rb-dock__i:hover,
+  .rb-dock__i.is-active:hover,
+  .rb-dock__i.rb-dock__i--cta:hover {
+    transform: scale(1.18) translateY(-4px);
+  }
   .rb-dock {
+  overflow: visible;
     left: 50%;
     top: auto;
     bottom: 12px;
