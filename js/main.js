@@ -37,68 +37,29 @@
     });
   }
 
-  const nav = document.getElementById("rb-nav");
-  const onNavScroll = () => {
-    if (!nav) return;
-    nav.classList.toggle("is-scrolled", window.scrollY > 24);
-  };
-  window.addEventListener("scroll", onNavScroll, { passive: true });
-  onNavScroll();
+  const dockLinks = [...document.querySelectorAll(".rb-dock__i")];
+  dockLinks.forEach((a) => {
+    a.addEventListener("click", () => {
+      a.classList.remove("is-pressed");
+      // force reflow for replay
+      void a.offsetWidth;
+      a.classList.add("is-pressed");
+      window.setTimeout(() => a.classList.remove("is-pressed"), 280);
+    });
+  });
 
-  const orgBtn = document.querySelector("[data-org-toggle]");
-  const orgMenu = document.querySelector(".rb-nav__menu");
-  if (orgBtn && orgMenu) {
-    orgBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const open = orgMenu.hasAttribute("hidden");
-      if (open) orgMenu.removeAttribute("hidden");
-      else orgMenu.setAttribute("hidden", "");
-      orgBtn.setAttribute("aria-expanded", open ? "true" : "false");
-    });
-    document.addEventListener("click", () => {
-      orgMenu.setAttribute("hidden", "");
-      orgBtn.setAttribute("aria-expanded", "false");
-    });
-    orgMenu.addEventListener("click", (e) => e.stopPropagation());
-  }
-
-  const burger = document.querySelector("[data-nav-burger]");
-  const drawer = document.querySelector("[data-nav-drawer]");
-  if (burger && drawer) {
-    burger.addEventListener("click", () => {
-      const open = drawer.hasAttribute("hidden");
-      if (open) drawer.removeAttribute("hidden");
-      else drawer.setAttribute("hidden", "");
-      burger.setAttribute("aria-expanded", open ? "true" : "false");
-    });
-    drawer.querySelectorAll("a").forEach((a) => {
-      a.addEventListener("click", () => {
-        drawer.setAttribute("hidden", "");
-        burger.setAttribute("aria-expanded", "false");
-      });
-    });
-  }
-
-  const linkPairs = [
-    ["#inicio", ["#inicio"]],
-    ["#integrantes", ["#integrantes"]],
-    ["#jerarquia", ["#jerarquia"]],
-    ["#vestimenta", ["#vestimenta"]],
-    ["#sede", ["#sede"]],
-    ["#filosofia", ["#filosofia"]],
-    ["#actos", ["#actos", "#datos", "#objetivos"]],
+  const sectionMap = [
+    { id: "inicio", href: "#inicio" },
+    { id: "integrantes", href: "#integrantes" },
+    { id: "jerarquia", href: "#jerarquia" },
+    { id: "vestimenta", href: "#vestimenta" },
+    { id: "sede", href: "#sede" },
+    { id: "filosofia", href: "#filosofia" },
+    { id: "actos", href: "#actos" },
+    { id: "datos", href: "#actos" },
+    { id: "objetivos", href: "#actos" },
+    { id: "identidad", href: "#identidad" },
   ];
-
-  const allNavLinks = [
-    ...document.querySelectorAll(".rb-nav__links > a"),
-    ...document.querySelectorAll(".rb-nav__drawer a"),
-    ...document.querySelectorAll(".rb-nav__menu a"),
-  ];
-  const orgToggle = document.querySelector("[data-org-toggle]");
-
-  const sectionEls = ["inicio","integrantes","jerarquia","vestimenta","sede","filosofia","actos","datos","objetivos","identidad"]
-    .map((id) => document.getElementById(id))
-    .filter(Boolean);
 
   const spy = new IntersectionObserver(
     (entries) => {
@@ -106,24 +67,18 @@
         .filter((e) => e.isIntersecting)
         .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
       if (!visible) return;
-      const id = `#${visible.target.id}`;
-
-      allNavLinks.forEach((l) => {
-        const href = l.getAttribute("href");
-        l.classList.toggle("is-active", href === id);
+      const hit = sectionMap.find((s) => s.id === visible.target.id);
+      if (!hit) return;
+      dockLinks.forEach((a) => {
+        const isOn = a.getAttribute("href") === hit.href;
+        a.classList.toggle("is-active", isOn);
       });
-
-      if (orgToggle) {
-        const orgActive = ["#actos", "#datos", "#objetivos"].includes(id);
-        orgToggle.classList.toggle("is-active", orgActive);
-      }
-
-      // Map identidad to postulación CTA only visually via hash; keep Inicio for inicio
-      if (id === "#identidad") {
-        document.querySelectorAll('.rb-nav__links > a[href="#inicio"]').forEach((a) => a.classList.remove("is-active"));
-      }
     },
-    { rootMargin: "-35% 0px -50% 0px", threshold: [0.08, 0.2, 0.4] }
+    { rootMargin: "-35% 0px -50% 0px", threshold: [0.08, 0.25, 0.45] }
   );
-  sectionEls.forEach((s) => spy.observe(s));
+
+  [...new Set(sectionMap.map((s) => s.id))]
+    .map((id) => document.getElementById(id))
+    .filter(Boolean)
+    .forEach((el) => spy.observe(el));
 })();

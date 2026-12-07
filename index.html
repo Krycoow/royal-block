@@ -12,46 +12,32 @@
 </head>
 <body>
   <div class="noise" aria-hidden="true"></div>
-  <header class="rb-nav" id="rb-nav">
-    <div class="rb-nav__bar">
-      <a class="rb-nav__brand" href="#inicio" aria-label="Royal Block inicio">
-        <span class="rb-nav__mark">RB</span>
-        <span class="rb-nav__name">Royal Block</span>
-      </a>
-      <nav class="rb-nav__links" aria-label="Secciones">
-        <a href="#inicio">Inicio</a>
-        <a href="#integrantes">Historia</a>
-        <a href="#jerarquia">Jerarquía</a>
-        <a href="#vestimenta">Estilo</a>
-        <a href="#sede">Sede</a>
-        <a href="#filosofia">Filosofía</a>
-        <div class="rb-nav__drop">
-          <button type="button" class="rb-nav__drop-btn" data-org-toggle aria-expanded="false">Organización</button>
-          <div class="rb-nav__menu" hidden>
-            <a href="#actos">Actos delictivos</a>
-            <a href="#datos">Datos relevantes</a>
-            <a href="#objetivos">Objetivos</a>
-          </div>
-        </div>
-      </nav>
-      <a class="rb-nav__cta" href="#identidad">Postulación</a>
-      <button type="button" class="rb-nav__burger" data-nav-burger aria-label="Abrir menú" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
-    </div>
-    <div class="rb-nav__drawer" data-nav-drawer hidden>
-      <a href="#inicio">Inicio</a>
-      <a href="#integrantes">Historia</a>
-      <a href="#jerarquia">Jerarquía</a>
-      <a href="#vestimenta">Estilo</a>
-      <a href="#sede">Sede</a>
-      <a href="#filosofia">Filosofía</a>
-      <a href="#actos">Actos delictivos</a>
-      <a href="#datos">Datos relevantes</a>
-      <a href="#objetivos">Objetivos</a>
-      <a class="rb-nav__cta rb-nav__cta--block" href="#identidad">Postulación</a>
-    </div>
-  </header>
+  <nav class="rb-dock" aria-label="Secciones">
+    <a class="rb-dock__i is-active" href="#inicio" data-label="Inicio" aria-label="Inicio" style="--h:0">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/></svg>
+    </a>
+    <a class="rb-dock__i" href="#integrantes" data-label="Historia" aria-label="Historia" style="--h:350">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13.5C7 18 10 18.5 12 20c2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5Z"/><path d="M12 6.5V20"/></svg>
+    </a>
+    <a class="rb-dock__i" href="#jerarquia" data-label="Jerarquía" aria-label="Jerarquía" style="--h:20">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 14.5 8.5 20.5 9.3 16 13.4 17.2 19.3 12 16.4 6.8 19.3 8 13.4 3.5 9.3 9.5 8.5 12 3z"/></svg>
+    </a>
+    <a class="rb-dock__i" href="#vestimenta" data-label="Estilo" aria-label="Estilo" style="--h:200">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7h8l2 4v8H7V11l2-4z"/><path d="M9 7 8 4H5"/><path d="M15 7l1-3h3"/></svg>
+    </a>
+    <a class="rb-dock__i" href="#sede" data-label="Sede" aria-label="Sede" style="--h:160">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-4.5 7-11a7 7 0 1 0-14 0c0 6.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+    </a>
+    <a class="rb-dock__i" href="#filosofia" data-label="Filosofía" aria-label="Filosofía" style="--h:45">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 1 4 10c-.9.8-1.5 1.7-1.5 3h-5c0-1.3-.6-2.2-1.5-3A6 6 0 0 1 12 3z"/></svg>
+    </a>
+    <a class="rb-dock__i" href="#actos" data-label="Organización" aria-label="Organización" style="--h:0">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 7v5c0 5 3.5 8.5 8 9 4.5-.5 8-4 8-9V7l-8-4z"/></svg>
+    </a>
+    <a class="rb-dock__i rb-dock__i--cta" href="#identidad" data-label="Postulación" aria-label="Postulación" style="--h:0">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6L13 3Z"/></svg>
+    </a>
+  </nav>
 <main>
     <section class="hero" id="inicio">
       <div class="wrap hero__grid">
