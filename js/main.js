@@ -308,6 +308,12 @@
         artist: "Ankhal × Totoy El Frío",
         start: 0,
       },
+      {
+        id: "VxQiw_9nd4w",
+        title: "Mi Mejor Versión",
+        artist: "Ankhal × Kris R.",
+        start: 0,
+      },
     ];
 
     const toggleBtn = bgmRoot.querySelector("[data-bgm-toggle]");
