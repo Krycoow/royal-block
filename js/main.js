@@ -350,8 +350,15 @@
         "aria-label",
         playing ? "Pausar la música" : "Pulsa para activar la música"
       );
-      if (playIco) playIco.hidden = !!playing;
-      if (pauseIco) pauseIco.hidden = !playing;
+      // Icons: CSS .rb-bgm.on shows pause only; without .on shows play only
+      if (playIco) {
+        playIco.toggleAttribute("hidden", !!playing);
+        playIco.style.display = playing ? "none" : "";
+      }
+      if (pauseIco) {
+        pauseIco.toggleAttribute("hidden", !playing);
+        pauseIco.style.display = playing ? "" : "none";
+      }
       eq?.classList.toggle("idle", !playing);
       if (labelEl) labelEl.textContent = playing ? "Estás escuchando" : "Música de la web";
       bgmRoot.style.setProperty("--v", `${muted ? 0 : volume}%`);
