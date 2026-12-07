@@ -1,0 +1,10 @@
+﻿BACKUP
+=======
+Copia de seguridad de la web ANTES del rediseño:
+
+C:\Users\kryco\Documents\Royal Block BACKUP 2026-12-07_1928
+
+Para volver atrás:
+1) Cierra el navegador / preview de esta carpeta.
+2) Borra el contenido actual de "Royal Block" (menos .git si quieres conservar el repo).
+3) Copia todo desde la carpeta BACKUP a "Royal Block".
