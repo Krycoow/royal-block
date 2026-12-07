@@ -201,20 +201,43 @@
     }, 120);
   }
 
-  /* ===== Background music: YouTube from 0:08 (Checkpoint-style BGM UI) ===== */
+  /* ===== Background music: 3-track YouTube playlist (Checkpoint-style BGM) ===== */
   const bgmRoot = document.querySelector("[data-rb-bgm]");
   if (bgmRoot) {
-    const YT_ID = "l0J2bDYH8HQ";
-    const START_AT = 8;
+    const TRACKS = [
+      {
+        id: "l0J2bDYH8HQ",
+        title: "ANTI JUDAS CON LOS DIABLOS",
+        artist: "YOVNGCHIMI × ANKHAL",
+        start: 8,
+      },
+      {
+        id: "L07aopAjZEY",
+        title: "CINCINNATI",
+        artist: "Ankhal × Nengo Flow",
+        start: 0,
+      },
+      {
+        id: "3kvHPgMUeno",
+        title: "LMK",
+        artist: "Ankhal × Totoy El Frío",
+        start: 0,
+      },
+    ];
+
     const toggleBtn = bgmRoot.querySelector("[data-bgm-toggle]");
     const muteBtn = bgmRoot.querySelector("[data-bgm-mute]");
+    const nextBtn = bgmRoot.querySelector("[data-bgm-next]");
     const volRange = bgmRoot.querySelector("[data-bgm-vol]");
     const eq = bgmRoot.querySelector("[data-bgm-eq]");
     const labelEl = bgmRoot.querySelector("[data-bgm-label]");
+    const titleEl = bgmRoot.querySelector("[data-bgm-title]");
+    const artistEl = bgmRoot.querySelector(".rb-bgm__artist");
     const playIco = bgmRoot.querySelector(".rb-bgm__ico--play");
     const pauseIco = bgmRoot.querySelector(".rb-bgm__ico--pause");
     const mount = document.getElementById("rb-yt");
 
+    let trackIndex = 0;
     let player = null;
     let ready = false;
     let playing = false;
@@ -223,6 +246,16 @@
     let lastVol = volume || 55;
     let watchTimer = 0;
     let apiLoading = null;
+    let switching = false;
+
+    const track = () => TRACKS[trackIndex];
+    const startAt = () => Number(track().start || 0);
+
+    const setMeta = () => {
+      const t = track();
+      if (titleEl) titleEl.textContent = t.title;
+      if (artistEl) artistEl.textContent = t.artist;
+    };
 
     const setUi = () => {
       bgmRoot.classList.toggle("on", playing);
@@ -238,6 +271,7 @@
       if (labelEl) labelEl.textContent = playing ? "Estás escuchando" : "Música de la web";
       bgmRoot.style.setProperty("--v", `${muted ? 0 : volume}%`);
       if (volRange) volRange.value = String(muted ? 0 : volume);
+      setMeta();
     };
 
     const applyVolume = () => {
@@ -252,24 +286,24 @@
 
     const ensureStart = () => {
       if (!player || !ready) return;
+      const s = startAt();
+      if (s <= 0) return;
       try {
         const t = Number(player.getCurrentTime?.() || 0);
-        if (t < START_AT - 0.2) player.seekTo(START_AT, true);
+        if (t < s - 0.2) player.seekTo(s, true);
       } catch (_) {}
     };
 
     const startWatch = () => {
       window.clearInterval(watchTimer);
       watchTimer = window.setInterval(() => {
-        if (!player || !ready || !playing) return;
+        if (!player || !ready || !playing || switching) return;
         try {
+          const s = startAt();
           const t = Number(player.getCurrentTime?.() || 0);
           const d = Number(player.getDuration?.() || 0);
-          if (t < START_AT - 0.25) player.seekTo(START_AT, true);
-          if (d > START_AT + 1 && t >= d - 0.45) {
-            player.seekTo(START_AT, true);
-            player.playVideo();
-          }
+          if (s > 0 && t < s - 0.25) player.seekTo(s, true);
+          if (d > s + 1 && t >= d - 0.45) nextTrack(true);
         } catch (_) {}
       }, 400);
     };
@@ -304,10 +338,11 @@
     const createPlayer = (autoplay) => {
       if (!mount || !window.YT || !window.YT.Player) return;
       if (player) return;
+      const t = track();
       player = new YT.Player(mount.id, {
         width: 1,
         height: 1,
-        videoId: YT_ID,
+        videoId: t.id,
         playerVars: {
           autoplay: autoplay ? 1 : 0,
           controls: 0,
@@ -316,35 +351,58 @@
           modestbranding: 1,
           playsinline: 1,
           rel: 0,
-          start: START_AT,
+          start: t.start || 0,
         },
         events: {
           onReady: (e) => {
             ready = true;
             applyVolume();
             try {
-              e.target.seekTo(START_AT, true);
+              const s = startAt();
+              if (s > 0) e.target.seekTo(s, true);
               if (autoplay || playing) e.target.playVideo();
             } catch (_) {}
           },
           onStateChange: (e) => {
             if (e.data === 1) {
               playing = true;
+              switching = false;
               ensureStart();
               setUi();
               startWatch();
             } else if (e.data === 2) {
-              playing = false;
-              setUi();
+              if (!switching) {
+                playing = false;
+                setUi();
+              }
             } else if (e.data === 0) {
-              try {
-                e.target.seekTo(START_AT, true);
-                e.target.playVideo();
-              } catch (_) {}
+              nextTrack(true);
             }
           },
         },
       });
+    };
+
+    const loadTrack = (autoplay) => {
+      const t = track();
+      setMeta();
+      if (player && ready && typeof player.loadVideoById === "function") {
+        switching = true;
+        try {
+          player.loadVideoById({
+            videoId: t.id,
+            startSeconds: t.start || 0,
+          });
+          applyVolume();
+          if (autoplay) player.playVideo();
+          else player.pauseVideo();
+        } catch (_) {
+          switching = false;
+        }
+        return;
+      }
+      if (window.YT && window.YT.Player) createPlayer(autoplay);
+      else loadApi().then(() => createPlayer(autoplay));
     };
 
     const play = () => {
@@ -353,14 +411,14 @@
       if (player && ready) {
         applyVolume();
         try {
-          player.seekTo(START_AT, true);
+          const s = startAt();
+          const t = Number(player.getCurrentTime?.() || 0);
+          if (s > 0 && t < s) player.seekTo(s, true);
           player.playVideo();
         } catch (_) {}
         startWatch();
         return;
       }
-      // First play: create with autoplay=1 inside the click stack after API is ready.
-      // If API already here, create now (still in gesture). Else load then create.
       if (window.YT && window.YT.Player) {
         createPlayer(true);
         return;
@@ -370,6 +428,7 @@
 
     const pause = () => {
       playing = false;
+      switching = false;
       setUi();
       window.clearInterval(watchTimer);
       if (player && ready) {
@@ -379,12 +438,37 @@
       }
     };
 
-    // Prefetch API only (no player yet — preserves click autoplay)
+    const nextTrack = (auto = false) => {
+      trackIndex = (trackIndex + 1) % TRACKS.length;
+      setMeta();
+      if (!player && !auto) {
+        // just preview meta when idle; start on next play
+        setUi();
+        return;
+      }
+      const shouldPlay = auto || playing || true;
+      playing = true;
+      setUi();
+      loadTrack(shouldPlay);
+    };
+
     loadApi();
+    setMeta();
 
     toggleBtn?.addEventListener("click", () => {
       if (playing) pause();
       else play();
+    });
+
+    nextBtn?.addEventListener("click", () => {
+      // Always advance and keep listening (Checkpoint next)
+      if (!player) {
+        trackIndex = (trackIndex + 1) % TRACKS.length;
+        setMeta();
+        play();
+        return;
+      }
+      nextTrack(true);
     });
 
     muteBtn?.addEventListener("click", () => {

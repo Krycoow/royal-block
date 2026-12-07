@@ -1171,6 +1171,26 @@ button { font: inherit; cursor: pointer; border: 0; background: none; color: inh
   align-items: center;
   gap: 6px;
 }
+.rb-bgm__next {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(213, 31, 50, 0.55);
+  border-radius: 8px;
+  padding: 0;
+  color: #E5E5E5;
+  background: rgba(213, 31, 50, 0.12);
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, transform .15s ease;
+}
+.rb-bgm__next:hover {
+  background: rgba(213, 31, 50, 0.22);
+  border-color: #D51F32;
+  transform: scale(1.05);
+}
+.rb-bgm__next:active { transform: scale(0.96); }
 .rb-bgm__mute {
   flex: none;
   width: 32px;
