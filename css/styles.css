@@ -1007,9 +1007,9 @@ button { font: inherit; cursor: pointer; border: 0; background: none; color: inh
     transform: none;
   }
 }
-/* ===== Background music (Checkpoint .bgm · Royal Block) ===== */
+/* ===== Background music (Checkpoint .bgm clone · rojo Royal Block) ===== */
 .rb-bgm {
-  --bgm: #D51F32;
+  --bgm: #E11D2E;
   --v: 55%;
   z-index: 95;
   position: fixed;
@@ -1022,21 +1022,24 @@ button { font: inherit; cursor: pointer; border: 0; background: none; color: inh
   border-radius: 999px;
   border: 1px solid transparent;
   background: transparent;
-  font-family: var(--body, Inter, system-ui, sans-serif);
-  transition: background .25s ease, border-color .25s ease, box-shadow .25s ease, backdrop-filter .25s ease;
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  transition:
+    background .25s ease,
+    border-color .25s ease,
+    box-shadow .25s ease,
+    backdrop-filter .25s ease;
 }
+.rb-bgm:hover,
+.rb-bgm:focus-within,
 .rb-bgm.on {
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border-color: rgba(213, 31, 50, 0.38);
-  background: linear-gradient(135deg, rgba(18, 18, 18, 0.92), rgba(9, 9, 9, 0.94));
-  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
-}
-.rb-bgm:not(.on) {
-  background: transparent;
-  border-color: transparent;
-  box-shadow: none;
-  backdrop-filter: none;
+  border-color: rgba(225, 29, 46, 0.42);
+  background: linear-gradient(135deg, rgba(24, 10, 12, 0.92), rgba(9, 9, 9, 0.94));
+  box-shadow:
+    0 14px 40px rgba(0, 0, 0, 0.55),
+    0 0 28px rgba(213, 31, 50, 0.12),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04);
 }
 .rb-bgm__yt {
   position: absolute;
@@ -1065,8 +1068,11 @@ button { font: inherit; cursor: pointer; border: 0; background: none; color: inh
   padding: 0;
   cursor: pointer;
   color: #fff;
-  background: var(--bgm);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), 0 0 0 3px rgba(0, 0, 0, 0.25);
+  background: linear-gradient(145deg, #ff3b4d, #D51F32 55%, #b41424);
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.5),
+    0 0 18px rgba(213, 31, 50, 0.35),
+    0 0 0 3px rgba(0, 0, 0, 0.28);
   transition: transform .15s ease, filter .15s ease, box-shadow .2s ease;
 }
 .rb-bgm__btn:hover {
@@ -1074,6 +1080,10 @@ button { font: inherit; cursor: pointer; border: 0; background: none; color: inh
   transform: scale(1.07);
 }
 .rb-bgm__btn:active { transform: scale(0.96); }
+.rb-bgm__btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
 .rb-bgm.on .rb-bgm__btn::after {
   content: "";
   position: absolute;
@@ -1087,6 +1097,7 @@ button { font: inherit; cursor: pointer; border: 0; background: none; color: inh
 .rb-bgm__btn.hint {
   animation: rbBgmPulse 1.8s ease-in-out infinite;
 }
+.rb-bgm__ico { display: block; }
 .rb-bgm__panel {
   display: flex;
   align-items: center;
@@ -1097,21 +1108,17 @@ button { font: inherit; cursor: pointer; border: 0; background: none; color: inh
   white-space: nowrap;
   transition: max-width .32s ease, opacity .22s ease, padding .32s ease;
 }
-/* Playing = panel abierto (Estás escuchando + volumen). Pausado = solo botón play */
+.rb-bgm:hover .rb-bgm__panel,
+.rb-bgm:focus-within .rb-bgm__panel,
 .rb-bgm.on .rb-bgm__panel {
   opacity: 1;
-  max-width: 620px;
-  padding: 0 10px 0 14px;
-}
-.rb-bgm:not(.on) .rb-bgm__panel {
-  max-width: 0 !important;
-  opacity: 0 !important;
-  padding: 0 !important;
+  max-width: 640px;
+  padding: 0 10px 0 16px;
 }
 .rb-bgm__now {
   display: grid;
   gap: 1px;
-  min-width: 120px;
+  min-width: 140px;
   max-width: 220px;
   line-height: 1.2;
 }
@@ -1126,15 +1133,15 @@ button { font: inherit; cursor: pointer; border: 0; background: none; color: inh
   font-weight: 800;
 }
 .rb-bgm__now strong {
-  color: #E5E5E5;
-  font-size: 0.95rem;
+  color: #fff;
+  font-size: 1.05rem;
   font-weight: 800;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .rb-bgm__artist {
-  color: rgba(229, 229, 229, 0.62);
-  font-size: 0.78rem;
+  color: rgba(235, 228, 246, 0.72);
+  font-size: 0.8rem;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -1169,45 +1176,36 @@ button { font: inherit; cursor: pointer; border: 0; background: none; color: inh
 .rb-bgm__vol {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
-.rb-bgm__next {
-  flex: none;
-  width: 32px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-  border: 1px solid rgba(213, 31, 50, 0.55);
-  border-radius: 8px;
-  padding: 0;
-  color: #E5E5E5;
-  background: rgba(213, 31, 50, 0.12);
-  cursor: pointer;
-  transition: background .15s ease, border-color .15s ease, transform .15s ease;
-}
-.rb-bgm__next:hover {
-  background: rgba(213, 31, 50, 0.22);
-  border-color: #D51F32;
-  transform: scale(1.05);
-}
-.rb-bgm__next:active { transform: scale(0.96); }
+.rb-bgm__next,
 .rb-bgm__mute {
   flex: none;
   width: 32px;
   height: 32px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(213, 31, 50, 0.55);
+  border: 0;
   border-radius: 8px;
   padding: 0;
-  color: #E5E5E5;
-  background: rgba(213, 31, 50, 0.12);
+  color: #fff;
+  background: linear-gradient(145deg, #ff3b4d, #D51F32);
+  box-shadow: 0 4px 12px rgba(213, 31, 50, 0.35);
   cursor: pointer;
-  transition: background .15s ease, border-color .15s ease;
+  transition: filter .15s ease, transform .15s ease, background .15s ease;
 }
+.rb-bgm__next:hover,
 .rb-bgm__mute:hover {
-  background: rgba(213, 31, 50, 0.22);
-  border-color: #D51F32;
+  filter: brightness(1.1);
+  transform: scale(1.06);
+}
+.rb-bgm__next:active,
+.rb-bgm__mute:active { transform: scale(0.96); }
+.rb-bgm__next:focus-visible,
+.rb-bgm__mute:focus-visible,
+.rb-bgm__range:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
 }
 .rb-bgm__range {
   -webkit-appearance: none;
@@ -1244,7 +1242,9 @@ button { font: inherit; cursor: pointer; border: 0; background: none; color: inh
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+  transition: transform .12s ease;
 }
+.rb-bgm__range::-webkit-slider-thumb:hover { transform: scale(1.08); }
 .rb-bgm__range::-moz-range-thumb {
   width: 14px;
   height: 14px;
@@ -1259,8 +1259,18 @@ button { font: inherit; cursor: pointer; border: 0; background: none; color: inh
   100% { opacity: 0; transform: scale(1.25); }
 }
 @keyframes rbBgmPulse {
-  0%, 100% { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), 0 0 0 3px rgba(0, 0, 0, 0.25); }
-  50% { box-shadow: 0 8px 22px rgba(213, 31, 50, 0.45), 0 0 0 6px rgba(213, 31, 50, 0.18); }
+  0%, 100% {
+    box-shadow:
+      0 8px 22px rgba(0, 0, 0, 0.5),
+      0 0 0 3px rgba(0, 0, 0, 0.28),
+      0 0 14px rgba(213, 31, 50, 0.25);
+  }
+  50% {
+    box-shadow:
+      0 8px 22px rgba(213, 31, 50, 0.45),
+      0 0 0 6px rgba(213, 31, 50, 0.18),
+      0 0 22px rgba(213, 31, 50, 0.4);
+  }
 }
 @keyframes rbEqBar {
   0%, 100% { transform: scaleY(0.35); }
@@ -1271,6 +1281,7 @@ button { font: inherit; cursor: pointer; border: 0; background: none; color: inh
   .rb-bgm { bottom: 14px; left: 12px; }
   .rb-bgm__artist { display: none; }
   .rb-bgm__range { width: 72px; }
+  .rb-bgm__next { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .rb-bgm__btn.hint,
