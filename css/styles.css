@@ -20,6 +20,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+section[id] { scroll-margin-top: 5.5rem; }
 body {
   margin: 0;
   min-height: 100vh;
@@ -33,9 +34,7 @@ body {
   overflow-x: hidden;
 }
 img { max-width: 100%; display: block; }
-main {
-  padding-left: clamp(3.5rem, 6vw, 5.5rem);
-}
+main { padding-top: 5.5rem; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
 
@@ -55,7 +54,7 @@ button { font: inherit; cursor: pointer; border: 0; background: none; color: inh
 }
 
 /* Side nav */
-.side-nav {
+.side-nav { display: none !important; /* replaced by rb-nav */
   position: fixed;
   left: 0.85rem;
   top: 50%;
@@ -678,8 +677,8 @@ button { font: inherit; cursor: pointer; border: 0; background: none; color: inh
 @media (max-width: 1100px) {
   .values { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .side-nav { display: none; }
-  main { padding-left: 0; }
+  .side-nav { display: none !important; /* replaced by rb-nav */ display: none; }
+  main { padding-top: 5.5rem; }
 }
 @media (max-width: 900px) {
   .hero__grid,
@@ -739,3 +738,209 @@ button { font: inherit; cursor: pointer; border: 0; background: none; color: inh
 }
 .hero__card { align-self: stretch; }
 .hero__card .logo-frame { width: 100%; }
+
+/* ===== Floating top navbar (only) ===== */
+.side-nav { display: none !important; }
+
+.rb-nav {
+  position: fixed;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 80;
+  width: min(1080px, calc(100% - 1.5rem));
+  transition: background .28s ease, box-shadow .28s ease, border-color .28s ease;
+}
+.rb-nav__bar {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0 0.85rem 0 0.95rem;
+  background: rgba(9, 9, 9, 0.62);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(160, 160, 160, 0.18);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.28);
+}
+.rb-nav.is-scrolled .rb-nav__bar {
+  background: rgba(9, 9, 9, 0.86);
+  border-color: rgba(160, 160, 160, 0.28);
+  box-shadow: 0 14px 34px rgba(0,0,0,0.38);
+}
+.rb-nav__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+.rb-nav__mark {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  background: var(--red);
+  color: #fff;
+  font-family: var(--display);
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  border-radius: 6px;
+}
+.rb-nav__name {
+  font-family: var(--display);
+  font-size: 1.15rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text);
+  white-space: nowrap;
+}
+.rb-nav__links {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem 0.85rem;
+  min-width: 0;
+}
+.rb-nav__links > a,
+.rb-nav__drop-btn {
+  position: relative;
+  color: var(--muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.45rem 0.15rem;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color .2s ease;
+}
+.rb-nav__links > a:hover,
+.rb-nav__drop-btn:hover,
+.rb-nav__links > a.is-active,
+.rb-nav__drop-btn.is-active {
+  color: var(--text);
+}
+.rb-nav__links > a::after,
+.rb-nav__drop-btn::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--red);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform .22s ease;
+}
+.rb-nav__links > a.is-active::after,
+.rb-nav__links > a:hover::after,
+.rb-nav__drop-btn.is-active::after {
+  transform: scaleX(1);
+}
+.rb-nav__drop { position: relative; }
+.rb-nav__menu {
+  position: absolute;
+  top: calc(100% + 0.75rem);
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 190px;
+  padding: 0.45rem;
+  background: rgba(9,9,9,0.94);
+  border: 1px solid rgba(160,160,160,0.22);
+  border-radius: 10px;
+  box-shadow: 0 16px 36px rgba(0,0,0,0.4);
+  display: grid;
+  gap: 0.15rem;
+}
+.rb-nav__menu[hidden] { display: none; }
+.rb-nav__menu a {
+  padding: 0.55rem 0.7rem;
+  color: var(--soft);
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 6px;
+}
+.rb-nav__menu a:hover {
+  background: rgba(213,31,50,0.12);
+  color: #fff;
+}
+.rb-nav__cta {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 0.95rem;
+  background: var(--red);
+  color: #fff;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border-radius: 8px;
+  transition: filter .2s ease, transform .2s ease;
+}
+.rb-nav__cta:hover { filter: brightness(1.08); }
+.rb-nav__cta--block {
+  width: 100%;
+  height: 42px;
+  margin-top: 0.35rem;
+}
+.rb-nav__burger {
+  display: none;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  gap: 5px;
+  flex-direction: column;
+  border: 1px solid rgba(160,160,160,0.22);
+  border-radius: 8px;
+  background: rgba(18,18,18,0.55);
+}
+.rb-nav__burger span {
+  display: block;
+  width: 16px;
+  height: 1.5px;
+  background: var(--text);
+}
+.rb-nav__drawer {
+  margin-top: 0.55rem;
+  padding: 0.75rem;
+  background: rgba(9,9,9,0.94);
+  border: 1px solid rgba(160,160,160,0.22);
+  border-radius: 12px;
+  display: grid;
+  gap: 0.2rem;
+  backdrop-filter: blur(14px);
+}
+.rb-nav__drawer[hidden] { display: none; }
+.rb-nav__drawer a {
+  padding: 0.7rem 0.75rem;
+  color: var(--soft);
+  font-size: 0.82rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-radius: 8px;
+}
+.rb-nav__drawer a:hover,
+.rb-nav__drawer a.is-active {
+  background: rgba(213,31,50,0.12);
+  color: #fff;
+}
+
+@media (max-width: 980px) {
+  .rb-nav__links { display: none; }
+  .rb-nav__burger { display: inline-flex; }
+  .rb-nav__name { display: none; }
+  .rb-nav__cta { margin-left: auto; }
+}
+@media (max-width: 520px) {
+  .rb-nav { top: 0.65rem; width: calc(100% - 1rem); }
+  .rb-nav__bar { height: 58px; padding-inline: 0.7rem; }
+  .rb-nav__cta { padding-inline: 0.7rem; font-size: 0.68rem; }
+}

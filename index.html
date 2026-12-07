@@ -12,21 +12,47 @@
 </head>
 <body>
   <div class="noise" aria-hidden="true"></div>
-
-  <nav class="side-nav" aria-label="Apartados">
-    <a href="#inicio" class="is-active"><span>Inicio</span></a>
-    <a href="#identidad"><span>Identidad</span></a>
-    <a href="#integrantes"><span>Integrantes</span></a>
-    <a href="#jerarquia"><span>Jerarquía</span></a>
-    <a href="#vestimenta"><span>Estilo</span></a>
-    <a href="#sede"><span>Sede</span></a>
-    <a href="#filosofia"><span>Filosofía</span></a>
-    <a href="#actos"><span>Actos</span></a>
-    <a href="#datos"><span>Datos</span></a>
-    <a href="#objetivos"><span>Objetivos</span></a>
-  </nav>
-
-  <main>
+  <header class="rb-nav" id="rb-nav">
+    <div class="rb-nav__bar">
+      <a class="rb-nav__brand" href="#inicio" aria-label="Royal Block inicio">
+        <span class="rb-nav__mark">RB</span>
+        <span class="rb-nav__name">Royal Block</span>
+      </a>
+      <nav class="rb-nav__links" aria-label="Secciones">
+        <a href="#inicio">Inicio</a>
+        <a href="#integrantes">Historia</a>
+        <a href="#jerarquia">Jerarquía</a>
+        <a href="#vestimenta">Estilo</a>
+        <a href="#sede">Sede</a>
+        <a href="#filosofia">Filosofía</a>
+        <div class="rb-nav__drop">
+          <button type="button" class="rb-nav__drop-btn" data-org-toggle aria-expanded="false">Organización</button>
+          <div class="rb-nav__menu" hidden>
+            <a href="#actos">Actos delictivos</a>
+            <a href="#datos">Datos relevantes</a>
+            <a href="#objetivos">Objetivos</a>
+          </div>
+        </div>
+      </nav>
+      <a class="rb-nav__cta" href="#identidad">Postulación</a>
+      <button type="button" class="rb-nav__burger" data-nav-burger aria-label="Abrir menú" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+    <div class="rb-nav__drawer" data-nav-drawer hidden>
+      <a href="#inicio">Inicio</a>
+      <a href="#integrantes">Historia</a>
+      <a href="#jerarquia">Jerarquía</a>
+      <a href="#vestimenta">Estilo</a>
+      <a href="#sede">Sede</a>
+      <a href="#filosofia">Filosofía</a>
+      <a href="#actos">Actos delictivos</a>
+      <a href="#datos">Datos relevantes</a>
+      <a href="#objetivos">Objetivos</a>
+      <a class="rb-nav__cta rb-nav__cta--block" href="#identidad">Postulación</a>
+    </div>
+  </header>
+<main>
     <section class="hero" id="inicio">
       <div class="wrap hero__grid">
         <div class="reveal">
