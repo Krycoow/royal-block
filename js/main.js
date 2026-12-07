@@ -328,7 +328,23 @@
     const pauseIco = bgmRoot.querySelector(".rb-bgm__ico--pause");
     const mount = document.getElementById("rb-yt");
 
-    let trackIndex = 0;
+    const LAST_KEY = "rb-bgm-last";
+    const pickRandomIndex = (avoid) => {
+      if (TRACKS.length <= 1) return 0;
+      let i = Math.floor(Math.random() * TRACKS.length);
+      let guard = 0;
+      while (i === avoid && guard++ < 12) {
+        i = Math.floor(Math.random() * TRACKS.length);
+      }
+      return i;
+    };
+
+    let lastId = "";
+    try {
+      lastId = localStorage.getItem(LAST_KEY) || "";
+    } catch (_) {}
+    let avoid = TRACKS.findIndex((t) => t.id === lastId);
+    let trackIndex = pickRandomIndex(avoid);
     let player = null;
     let ready = false;
     let playing = false;
@@ -338,6 +354,13 @@
     let watchTimer = 0;
     let apiLoading = null;
     let switching = false;
+    let unlockBound = false;
+
+    const rememberTrack = () => {
+      try {
+        localStorage.setItem(LAST_KEY, track().id);
+      } catch (_) {}
+    };
 
     const track = () => TRACKS[trackIndex];
     const startAt = () => Number(track().start || 0);
@@ -454,17 +477,33 @@
         events: {
           onReady: (e) => {
             ready = true;
-            applyVolume();
+            rememberTrack();
             try {
               const s = startAt();
               if (s > 0) e.target.seekTo(s, true);
-              if (autoplay || playing) e.target.playVideo();
-            } catch (_) {}
+              if (autoplay || playing) {
+                // mute-first unlocks autoplay in most browsers
+                e.target.mute();
+                e.target.playVideo();
+                window.setTimeout(() => {
+                  if (muted) return;
+                  try {
+                    e.target.unMute();
+                    applyVolume();
+                  } catch (_) {}
+                }, 180);
+              } else {
+                applyVolume();
+              }
+            } catch (_) {
+              applyVolume();
+            }
           },
           onStateChange: (e) => {
             if (e.data === 1) {
               playing = true;
               switching = false;
+              rememberTrack();
               ensureStart();
               setUi();
               startWatch();
@@ -537,21 +576,75 @@
     };
 
     const nextTrack = (auto = false) => {
-      trackIndex = (trackIndex + 1) % TRACKS.length;
+      trackIndex = pickRandomIndex(trackIndex);
+      rememberTrack();
       setMeta();
       if (!player && !auto) {
-        // just preview meta when idle; start on next play
         setUi();
         return;
       }
-      const shouldPlay = auto || playing || true;
       playing = true;
       setUi();
-      loadTrack(shouldPlay);
+      loadTrack(true);
     };
 
-    loadApi();
-    setMeta();
+    const unlockAudio = () => {
+      if (unlockBound) return;
+      unlockBound = true;
+      const kick = () => {
+        if (playing && player && ready) {
+          try {
+            player.unMute();
+            applyVolume();
+            player.playVideo();
+          } catch (_) {}
+          return;
+        }
+        play();
+      };
+      ["pointerdown", "keydown", "touchstart", "click"].forEach((ev) => {
+        window.addEventListener(ev, kick, { once: true, passive: true, capture: true });
+      });
+    };
+
+    const bootRandomAutoplay = () => {
+      rememberTrack();
+      setMeta();
+      setUi();
+      playing = true;
+      // Browsers often block unmuted autoplay: start muted, then unmute ASAP / on first gesture
+      loadApi().then(() => {
+        createPlayer(true);
+        window.setTimeout(() => {
+          if (!player || !ready) {
+            unlockAudio();
+            return;
+          }
+          try {
+            player.mute();
+            player.playVideo();
+            window.setTimeout(() => {
+              try {
+                player.unMute();
+                muted = false;
+                applyVolume();
+                // If still not audible/playing, wait for first gesture
+                const st = player.getPlayerState?.();
+                if (st !== 1) unlockAudio();
+                else {
+                  playing = true;
+                  setUi();
+                }
+              } catch (_) {
+                unlockAudio();
+              }
+            }, 250);
+          } catch (_) {
+            unlockAudio();
+          }
+        }, 120);
+      });
+    };
 
     toggleBtn?.addEventListener("click", () => {
       if (playing) pause();
@@ -559,9 +652,9 @@
     });
 
     nextBtn?.addEventListener("click", () => {
-      // Always advance and keep listening (Checkpoint next)
       if (!player) {
-        trackIndex = (trackIndex + 1) % TRACKS.length;
+        trackIndex = pickRandomIndex(trackIndex);
+        rememberTrack();
         setMeta();
         play();
         return;
@@ -589,6 +682,6 @@
       setUi();
     });
 
-    setUi();
+    bootRandomAutoplay();
   }
 })();
